@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8a5a2e">
+<title>Sonic Day 4 — Dusty Desert</title>
+<style>
+:root{
+  --sand:#c28b4a;
+  --sand2:#e5bc74;
+  --dark:#17100a;
+  --panel:#251a12;
+  --cream:#f4e7d0;
+  --gold:#e3ad4c;
+  --red:#a8463c;
+  --green:#6fb17c;
+  --blue:#557db0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#120c08;color:var(--cream);font-family:Arial,Helvetica,sans-serif}
+body{min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px;touch-action:manipulation}
+#app{
+  position:relative;min-height:100dvh;overflow:hidden;
+  background:
+    radial-gradient(circle at 72% 12%,rgba(255,226,163,.2),transparent 19%),
+    linear-gradient(180deg,#c18b4e 0%,#8a562f 30%,#3d2819 61%,#17100a 100%);
+}
+.dunes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.dune{
+  position:absolute;left:-12%;width:124%;height:180px;border-radius:50%;
+  background:rgba(244,195,111,.12)
+}
+.d1{bottom:2%;transform:rotate(-3deg)}
+.d2{bottom:-7%;transform:rotate(3deg);background:rgba(82,49,28,.28)}
+.dust{
+  position:absolute;inset:0;opacity:.12;
+  background:repeating-linear-gradient(168deg,transparent 0 32px,rgba(255,241,208,.15) 33px 35px,transparent 36px 66px);
+  animation:dust 8s linear infinite
+}
+@keyframes dust{to{transform:translateX(-80px)}}
+.topbar{
+  position:absolute;z-index:30;top:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 10px
+}
+.brand{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;font-weight:1000;color:#f2dfc2}
+.brand b{color:#ffe0a0}
+.sound{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(35,20,10,.36);color:#fff}
+.progress{position:absolute;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#7c3e22,#ffd58c);z-index:40;transition:.45s}
+.emeraldCounter{
+  position:absolute;right:70px;top:calc(18px + env(safe-area-inset-top));z-index:29;
+  font-size:.59rem;letter-spacing:.11em;font-weight:1000;color:#f2d9b7
+}
+.screen{
+  position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+  padding:calc(72px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+  opacity:0;pointer-events:none;transform:translateY(12px);transition:.52s ease
+}
+.screen.active{opacity:1;pointer-events:auto;transform:none}
+.wrap{width:min(900px,100%);text-align:center}
+.kicker{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:#e2c79f;font-weight:1000}
+.hero{
+  margin:8px 0 0;font-family:Georgia,serif;font-size:clamp(3rem,12vw,6.8rem);
+  line-height:.84;font-weight:400;letter-spacing:-.05em;text-transform:uppercase
+}
+.hero em{display:block;color:#ffd28b}
+.sub{margin-top:16px;font-size:.74rem;letter-spacing:.17em;text-transform:uppercase;font-weight:1000;color:#efdbc0}
+.primary,.ghost,.danger{
+  margin-top:20px;padding:13px 22px;border-radius:5px;text-transform:uppercase;
+  letter-spacing:.12em;font-size:.72rem;font-weight:1000
+}
+.primary{border:0;background:linear-gradient(#efbd62,#bd762d);color:#21150b}
+.ghost{border:1px solid rgba(255,255,255,.24);background:rgba(40,24,13,.3);color:#fff}
+.danger{border:1px solid rgba(210,90,75,.5);background:rgba(120,35,30,.22);color:#ffd9d2}
+.card{
+  width:min(720px,100%);margin:auto;padding:26px 21px;background:rgba(34,23,15,.9);
+  border:1px solid rgba(255,255,255,.13);box-shadow:0 25px 65px rgba(0,0,0,.35)
+}
+.card h2{margin:7px 0 11px;font-family:Georgia,serif;font-weight:400;font-size:clamp(1.8rem,7vw,3.2rem)}
+.card p{line-height:1.58;color:#ead8be}
+.intel{
+  margin:18px auto 0;padding:16px;max-width:560px;background:#e4cfac;color:#21170e;text-align:left;border-left:5px solid #8a5128
+}
+.intel small{font-size:.61rem;letter-spacing:.17em;text-transform:uppercase;color:#745e46;font-weight:1000}
+.intel strong{display:block;margin-top:7px;font-family:Georgia,serif;font-size:1.25rem}
+.quizImage{
+  width:min(100%,520px);max-height:310px;object-fit:cover;display:block;
+  margin:14px auto 16px;border-radius:5px;border:1px solid rgba(255,255,255,.14)
+}
+.question{font-family:Georgia,serif;font-size:clamp(1.4rem,5.5vw,2.2rem);line-height:1.2;margin:8px 0 18px}
+.answers{display:grid;gap:10px}
+.answer{
+  padding:13px 14px;border:1px solid rgba(255,255,255,.17);
+  background:#39271a;color:#f5e7d1;text-align:left;border-radius:5px
+}
+.answer.correct{border-color:#6fb17c;background:rgba(80,145,95,.22)}
+.answer.wrong{border-color:#c0645b;background:rgba(155,55,50,.18)}
+.status{min-height:24px;margin-top:12px;font-size:.72rem;letter-spacing:.08em;font-weight:1000}
+.good{color:#83d398}.bad{color:#ef8d80}
+.realMission{
+  margin:18px auto 0;max-width:560px;padding:18px 17px;border-top:2px solid var(--gold);
+  border-bottom:2px solid var(--gold);background:rgba(0,0,0,.14);text-align:left
+}
+.realMission strong{color:#ffd183}
+.realMission ul,.realMission ol{padding-left:20px;line-height:1.55;color:#ead9c0}
+.rewardBox{
+  margin:17px auto 0;max-width:540px;padding:15px;background:rgba(0,0,0,.2);
+  border-left:4px solid var(--gold);text-align:left;line-height:1.5
+}
+.story{
+  width:min(720px,100%);margin:auto;text-align:left;padding:27px 22px;
+  background:linear-gradient(90deg,rgba(38,24,14,.92),rgba(18,13,9,.88));
+  border-left:4px solid #e7b45a
+}
+.story h2{margin:7px 0 13px;font-family:Georgia,serif;font-size:clamp(1.8rem,7vw,3.1rem);font-weight:400}
+.story p{margin:0;line-height:1.62;color:#ead9c1}
+.story p+p{margin-top:12px}
+
+/* boss */
+.bossBox{
+  width:min(760px,100%);margin:auto;padding:18px 16px 22px;
+  background:rgba(24,17,12,.92);border:1px solid rgba(255,255,255,.14)
+}
+.bossTitle{font-family:Georgia,serif;font-size:clamp(1.9rem,7vw,3.3rem);margin:6px 0 5px}
+.bossMeta{display:flex;justify-content:space-between;gap:12px;max-width:560px;margin:12px auto 0;font-size:.67rem;letter-spacing:.1em;font-weight:1000;color:#e5d3bb}
+.hp{max-width:560px;height:15px;margin:8px auto 0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.hpFill{height:100%;width:100%;background:linear-gradient(90deg,#9e332f,#e88c48);transition:.25s}
+.arena{
+  position:relative;height:min(58vw,350px);min-height:285px;margin-top:16px;overflow:hidden;
+  background:
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(180deg,#5b4029,#2c2017);
+  background-size:35px 35px,35px 35px,auto
+}
+.cerberus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78%,470px);height:175px}
+.bodyBoss{
+  position:absolute;left:18%;right:18%;bottom:15px;height:74px;border-radius:45% 45% 25% 25%;
+  background:linear-gradient(#8f857b,#47423e);box-shadow:0 12px 20px rgba(0,0,0,.28)
+}
+.core{
+  position:absolute;top:8px;width:84px;height:84px;border-radius:50%;
+  border:8px solid #5d5751;background:#26231f;color:#fff;font-weight:1000;
+  box-shadow:0 0 0 rgba(255,197,84,0);transition:.12s
+}
+.core.c1{left:8%}.core.c2{left:50%;transform:translateX(-50%)}.core.c3{right:8%}
+.core.active{
+  background:#f1b448;color:#24170c;border-color:#fff0ba;
+  box-shadow:0 0 32px rgba(255,188,66,.72);animation:pulse .35s ease-in-out infinite alternate
+}
+.core.c2.active{transform:translateX(-50%) scale(1.08)}
+@keyframes pulse{to{filter:brightness(1.35);transform:scale(1.08)}}
+.core.hit{background:#558b64}.core.miss{background:#a64238}
+.bossMessage{min-height:25px;margin-top:12px;color:#ecd7ba;font-weight:1000;letter-spacing:.07em}
+.finalLocation{
+  margin:22px auto 0;max-width:540px;padding:18px 16px;background:#ead8ba;color:#1e160e;text-align:left;border-left:5px solid #8e432f
+}
+.finalLocation small{font-size:.61rem;letter-spacing:.17em;color:#76624b;font-weight:1000}
+.finalLocation strong{display:block;margin-top:7px;font-family:Georgia,serif;font-size:clamp(1.25rem,5vw,2rem)}
+.flashScreen{position:absolute;inset:0;background:#fff;opacity:0;z-index:100;pointer-events:none}
+.flashScreen.hit{animation:whiteflash .45s ease}
+@keyframes whiteflash{0%{opacity:0}12%{opacity:1}35%{opacity:.12}60%{opacity:.5}100%{opacity:0}}
+@media(max-width:520px){
+  .emeraldCounter{right:64px;font-size:.53rem}
+  .core{width:72px;height:72px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="dunes"><div class="dune d1"></div><div class="dune d2"></div><div class="dust"></div></div>
+  <div class="progress" id="progress"></div>
+  <div class="flashScreen" id="flashScreen"></div>
+
+  <div class="topbar">
+    <div class="brand">SONIC EPISODE // <b>DUSTY DESERT</b></div>
+    <button class="sound" id="soundBtn">🔊</button>
+  </div>
+  <div class="emeraldCounter">CHAOS EMERALDS ◆ 1 / 7</div>
+
+  <section class="screen active" id="s0">
+    <div class="wrap">
+      <div class="kicker">Mission 04</div>
+      <h1 class="hero">Dusty <em>Desert</em></h1>
+      <div class="sub">The Soleanna Intel points to the ancient ruins.</div>
+      <button class="primary" id="startBtn">OPEN INTEL</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s1">
+    <div class="wrap">
+      <div class="card">
+        <div class="kicker">Soleanna Intel // Declassified</div>
+        <h2>Eggman has moved Elise.</h2>
+        <p>The information gathered in Soleanna leads Sonic and Tails away from the city and toward the ancient desert ruins.</p>
+        <div class="intel">
+          <small>OBJECTIVE</small>
+          <strong>Find Princess Elise inside Dusty Desert.</strong>
+        </div>
+        <button class="primary" data-next="2">CONTINUE</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s2">
+    <div class="wrap">
+      <div class="card">
+        <div class="kicker">Memory Check // Photo Question</div>
+        <img class="quizImage" src="./assets/stage4/question-1.jpg" alt="Question photo">
+        <div class="question">Bu fotoğrafla ilgili doğru cevap hangisi?</div>
+        <div class="answers" id="answers">
+          <button class="answer" data-correct="false">Seçenek A</button>
+          <button class="answer" data-correct="true">Seçenek B</button>
+          <button class="answer" data-correct="false">Seçenek C</button>
+          <button class="answer" data-correct="false">Seçenek D</button>
+        </div>
+        <div class="status" id="quizStatus"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="wrap">
+      <div class="card">
+        <div class="kicker">Real Life Mission // Ruins Stability</div>
+        <h2>Jenga</h2>
+        <p>Harabelerin zemini dengesiz. İlerlemek için yapıyı ayakta tutmanız gerekiyor.</p>
+
+        <div class="realMission">
+          <strong>RULES</strong>
+          <ol>
+            <li>Jenga oyununu başlatın.</li>
+            <li>Toplam en az 10 başarılı hamle yapın.</li>
+            <li>Kule daha önce yıkılırsa yeniden başlayın.</li>
+            <li>10. hamle tamamlandıysa geçebilirsiniz.</li>
+          </ol>
+        </div>
+
+        <button class="primary" data-next="3">10 HAMLE TAMAMLANDI</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="wrap">
+      <div class="story">
+        <div class="kicker">Cutscene // Ancient Chamber</div>
+        <h2>Elise is here.</h2>
+        <p>Sonic and Tails finally reach the ruins where Elise is being held.</p>
+        <p>Before they can leave, Eggman blocks the escape with one of his machines: <strong>Egg Cerberus</strong>.</p>
+        <button class="primary" data-next="3">BOSS BATTLE</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="wrap">
+      <div class="bossBox">
+        <div class="kicker">Boss // Egg Cerberus</div>
+        <div class="bossTitle">BREAK THE THREE CORES</div>
+        <p style="margin:0;color:#dfcdb6">Only the glowing core is vulnerable. Get 9 hits before taking 3 damage.</p>
+
+        <div class="bossMeta">
+          <span id="bossHits">CORE HITS 0 / 9</span>
+          <span id="damage">DAMAGE 0 / 3</span>
+        </div>
+        <div class="hp"><div class="hpFill" id="hpFill"></div></div>
+
+        <div class="arena">
+          <div class="cerberus">
+            <div class="bodyBoss"></div>
+            <button class="core c1" data-i="0">I</button>
+            <button class="core c2" data-i="1">II</button>
+            <button class="core c3" data-i="2">III</button>
+          </div>
+        </div>
+
+        <div class="bossMessage" id="bossMessage">PRESS START</div>
+        <button class="primary" id="bossStart">START BATTLE</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="wrap">
+      <div class="card">
+        <div class="kicker">Boss Failed</div>
+        <h2>TRY AGAIN</h2>
+        <p>Egg Cerberus forced Sonic back. Hit only the glowing core.</p>
+        <button class="danger" id="bossRetry">RETRY BATTLE</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="wrap">
+      <div class="story">
+        <div class="kicker">Cutscene // Escape</div>
+        <h2>Elise is rescued.</h2>
+        <p>With Egg Cerberus defeated, Sonic and Tails escape the ruins with Elise.</p>
+        <p>Eggman's robots close in. Tails draws them away while Sonic continues with Elise.</p>
+        <p style="color:#ffd088;font-weight:1000">CHAOS EMERALDS // 1 OF 7</p>
+        <button class="primary" data-next="3">CONTINUE</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="wrap">
+      <div class="card">
+        <div class="kicker">Mission Complete</div>
+        <h2>Dusty Desert Cleared</h2>
+        <p>The next checkpoint continues Sonic and Elise's story after the desert escape.</p>
+
+        <div class="finalLocation">
+          <small>NEXT LOCATION</small>
+          <strong>NEXT PLACE NAME</strong>
+        </div>
+
+        <div class="sub" style="color:#ffd088">FIND THE NEXT QR CODE</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const screens=[...document.querySelectorAll('.screen')];
+  const progress=document.getElementById('progress');
+  const flash=document.getElementById('flashScreen');
+  let current=0;
+
+  let ctx=null,master=null,musicGain=null,sfxGain=null,musicTimer=null,muted=false,beat=0;
+  const AC=window.AudioContext||window.webkitAudioContext;
+
+  function initAudio(){
+    if(!ctx){
+      ctx=new AC();
+      master=ctx.createGain();musicGain=ctx.createGain();sfxGain=ctx.createGain();
+      master.gain.value=.78;musicGain.gain.value=.14;sfxGain.gain.value=.32;
+      musicGain.connect(master);sfxGain.connect(master);master.connect(ctx.destination);
+    }
+    if(ctx.state==='suspended')ctx.resume();
+  }
+
+  function tone(freq,t,dur,type='sine',vol=.03,dest='music'){
+    if(!ctx)return;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(dest==='music'?musicGain:sfxGain);
+    o.start(t);o.stop(t+dur+.03);
+  }
+
+  function sfx(type){
+    initAudio();const t=ctx.currentTime;
+    if(type==='ui'){tone(610,t,.05,'triangle',.06,'sfx');tone(820,t+.05,.06,'triangle',.05,'sfx')}
+    if(type==='good'){tone(740,t,.06,'triangle',.08,'sfx');tone(1110,t+.05,.08,'triangle',.06,'sfx')}
+    if(type==='bad'){tone(170,t,.11,'sawtooth',.08,'sfx');tone(110,t+.07,.15,'square',.05,'sfx')}
+    if(type==='hit'){tone(240,t,.05,'square',.1,'sfx');tone(480,t+.04,.07,'sawtooth',.07,'sfx')}
+    if(type==='win'){[392,523,659,784].forEach((f,i)=>tone(f,t+i*.07,.13,'triangle',.07,'sfx'))}
+  }
+
+  function setMusic(mode){
+    initAudio();
+    if(musicTimer)clearInterval(musicTimer);
+    beat=0;
+
+    const modes={
+      intel:{notes:[146,174,196,220,196,174,164,185],speed:330,type:'sine',vol:.024},
+      quiz:{notes:[82,87,82,73,78,82,69,73],speed:285,type:'triangle',vol:.03},
+      jenga:{notes:[196,247,220,261,247,294,261,220],speed:250,type:'triangle',vol:.022},
+      story:{notes:[130,164,196,220,196,174,146,164],speed:350,type:'sine',vol:.022},
+      boss:{notes:[110,146,185,220,185,164,146,123],speed:145,type:'sawtooth',vol:.025},
+      victory:{notes:[196,247,294,392,330,392,494,523],speed:240,type:'triangle',vol:.025}
+    };
+
+    const m=modes[mode]||modes.intel;
+
+    function tick(){
+      if(!muted){
+        const t=ctx.currentTime+.02,f=m.notes[beat%m.notes.length];
+        tone(f,t,mode==='intel'?.28:.12,m.type,m.vol);
+        if(mode==='boss'&&beat%2===0)tone(f*2,t+.05,.07,'square',.013);
+        if(mode==='quiz'&&beat%2===1)tone(1100,t+.12,.022,'square',.009);
+      }
+      beat++;
+    }
+    tick();
+    musicTimer=setInterval(tick,m.speed);
+  }
+
+  document.getElementById('soundBtn').addEventListener('click',()=>{
+    initAudio();muted=!muted;
+    document.getElementById('soundBtn').textContent=muted?'🔇':'🔊';
+    master.gain.setTargetAtTime(muted?.0001:.78,ctx.currentTime,.03);
+  });
+
+  function flashNow(){
+    flash.classList.remove('hit');
+    void flash.offsetWidth;
+    flash.classList.add('hit');
+  }
+
+  function show(n){
+    screens[current].classList.remove('active');
+    current=n;
+    screens[current].classList.add('active');
+    progress.style.width=(current/(screens.length-1)*100)+'%';
+    sfx('ui');
+
+    if(n===1)setMusic('intel');
+    else if(n===2)setMusic('quiz');
+    else if(n===3)setMusic('jenga');
+    else if(n===4)setMusic('story');
+    else if(n===5||n===6)setMusic('boss');
+    else if(n===7||n===8)setMusic('victory');
+  }
+
+  document.getElementById('startBtn').addEventListener('click',()=>{
+    initAudio();setMusic('intel');show(1);
+  });
+
+  document.querySelectorAll('[data-next]').forEach(btn=>{
+    btn.addEventListener('click',()=>show(Number(btn.dataset.next)));
+  });
+
+  /* PHOTO QUIZ */
+  const quizStatus=document.getElementById('quizStatus');
+  document.querySelectorAll('.answer').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.answer').forEach(x=>x.disabled=true);
+
+      if(btn.dataset.correct==='true'){
+        btn.classList.add('correct');
+        quizStatus.className='status good';
+        quizStatus.textContent='CORRECT';
+        sfx('good');
+        setTimeout(()=>show(3),650);
+      }else{
+        btn.classList.add('wrong');
+        quizStatus.className='status bad';
+        quizStatus.textContent='WRONG — TRY AGAIN';
+        sfx('bad');
+
+        setTimeout(()=>{
+          document.querySelectorAll('.answer').forEach(x=>{
+            x.disabled=false;
+            x.classList.remove('wrong','correct');
+          });
+          quizStatus.textContent='';
+        },650);
+      }
+    });
+  });
+
+  /* EGG CERBERUS */
+  const cores=[...document.querySelectorAll('.core')];
+  const hpFill=document.getElementById('hpFill');
+  const bossHits=document.getElementById('bossHits');
+  const damageText=document.getElementById('damage');
+  const bossMessage=document.getElementById('bossMessage');
+  const bossStart=document.getElementById('bossStart');
+
+  let hits=0,damage=0,active=-1,last=-1,running=false,timerId=null;
+
+  function clearCores(){
+    cores.forEach(c=>c.classList.remove('active','hit','miss'));
+  }
+
+  function updateBoss(){
+    bossHits.textContent='CORE HITS '+hits+' / 9';
+    damageText.textContent='DAMAGE '+damage+' / 3';
+    hpFill.style.width=Math.max(0,(9-hits)/9*100)+'%';
+  }
+
+  function nextCore(){
+    if(!running)return;
+    clearTimeout(timerId);
+    clearCores();
+
+    if(hits>=9){winBoss();return}
+    if(damage>=3){loseBoss();return}
+
+    let next;
+    do{next=Math.floor(Math.random()*3)}while(next===last);
+    last=next;
+    active=next;
+    cores[active].classList.add('active');
+    bossMessage.textContent='WEAK CORE EXPOSED';
+
+    timerId=setTimeout(()=>{
+      if(!running || active<0)return;
+
+      cores[active].classList.remove('active');
+      cores[active].classList.add('miss');
+      active=-1;
+      damage++;
+      updateBoss();
+      sfx('bad');
+      bossMessage.textContent='CERBERUS ATTACK';
+
+      if(damage>=3) setTimeout(loseBoss,300);
+      else setTimeout(nextCore,350);
+    },1050);
+  }
+
+  function startBoss(){
+    clearTimeout(timerId);
+    hits=0;damage=0;active=-1;last=-1;running=true;
+    clearCores();updateBoss();
+    bossStart.disabled=true;
+    bossMessage.textContent='GET READY...';
+    setMusic('boss');
+    setTimeout(nextCore,650);
+  }
+
+  function winBoss(){
+    if(!running)return;
+    running=false;
+    clearTimeout(timerId);
+    active=-1;
+    clearCores();
+    bossMessage.textContent='EGG CERBERUS DEFEATED';
+    sfx('win');
+    localStorage.setItem('sonicDay.m04Cerberus','passed');
+    setTimeout(()=>{flashNow();show(7)},800);
+  }
+
+  function loseBoss(){
+    if(!running)return;
+    running=false;
+    clearTimeout(timerId);
+    active=-1;
+    clearCores();
+    bossStart.disabled=false;
+    setTimeout(()=>show(6),450);
+  }
+
+  cores.forEach((core,i)=>{
+    core.addEventListener('click',()=>{
+      if(!running)return;
+
+      if(i!==active){
+        damage++;
+        core.classList.add('miss');
+        updateBoss();
+        sfx('bad');
+        bossMessage.textContent='WRONG CORE';
+        if(damage>=3)loseBoss();
+        return;
+      }
+
+      clearTimeout(timerId);
+      core.classList.remove('active');
+      core.classList.add('hit');
+      active=-1;
+      hits++;
+      updateBoss();
+      sfx('hit');
+      bossMessage.textContent='DIRECT HIT';
+
+      if(hits>=9)setTimeout(winBoss,250);
+      else setTimeout(nextCore,280);
+    });
+  });
+
+  bossStart.addEventListener('click',startBoss);
+
+  document.getElementById('bossRetry').addEventListener('click',()=>{
+    show(5);
+    setTimeout(startBoss,400);
+  });
+})();
+</script>
+</body>
+</html>
